@@ -1,6 +1,4 @@
 # minisdl_thread
-JiaruiLi 2026.5.28
-
 本项目从 **SDL 2.30.9** 抽出部分,保留完整公开 API,得到一个几十 KB 的小静态库。纯 C99 实现。
 
 ## 提供的 API
@@ -162,7 +160,7 @@ cmake .. && make
 
 ### `SDL_stubs.c` 的作用
 
-SDL 内部模块互有依赖:线程模块调用了日志、断言、Hint、内存分配等其他子系统的函数。我们没拷那些子系统,但 SDL_thread.c 等仍然引用它们的符号,会导致链接错误。
+SDL 内部模块互有依赖:线程模块调用了日志、断言、Hint、内存分配等其他子系统的函数。没拷子系统,但 SDL_thread.c 等仍然引用它们的符号,会导致链接错误。
 
 `SDL_stubs.c` 集中提供这些符号的最小实现:
 
@@ -178,11 +176,11 @@ SDL 内部模块互有依赖:线程模块调用了日志、断言、Hint、内�
 | Linux 优先级 | `SDL_LinuxSetThreadPriorityAndPolicy` | 简化为 no-op |
 | Android JNI | `Android_JNI_SetupThread` | no-op(不接 Java 层) |
 
-若未来你需要某项完整能力(如真正的 Hint 系统),从 SDL 源码拷对应模块进来替换 stub 即可。
+若需要某项完整能力,从 SDL 源码拷对应模块进来替换 stub 即可。
 
 ### `SDL_config.h` 的改造
 
-SDL 原版 `SDL_config.h` 由 CMake 自动生成,会开启所有子系统的开关。本项目手写了一个极简版,关闭所有与线程无关的子系统:
+SDL 原版 `SDL_config.h` 由 CMake 自动生成,会开启所有子系统的开关。本项目关闭所有与线程无关的子系统:
 
 ```c
 #define SDL_RENDER_DISABLED     1
@@ -198,8 +196,8 @@ SDL 原版 `SDL_config.h` 由 CMake 自动生成,会开启所有子系统的开�
 
 ### 几个"空壳头文件"
 
-- `src/dynapi/SDL_dynapi.h`:SDL 有运行时 API 转发机制,我们用 `#define SDL_DYNAMIC_API 0` 完全禁用
-- `src/core/linux/SDL_dbus.h`:Linux 上 SDL 通过 D-Bus 设置线程名,我们不需要,做成空头文件
+- `src/dynapi/SDL_dynapi.h`:SDL 有运行时 API 转发机制,用 `#define SDL_DYNAMIC_API 0` 完全禁用
+- `src/core/linux/SDL_dbus.h`:Linux 上 SDL 通过 D-Bus 设置线程名,不需要,做成空头文件
 - `src/core/android/SDL_android.h`:声明 `Android_JNI_SetupThread`,实现是 no-op
 
 ---
